@@ -37,6 +37,7 @@ def generate_answer(
     query: str,
     chunks: list[str],
     model: str = "deepseek-ai/deepseek-v4-flash",
+    api_key: str | None = None,
 ) -> str | None:
     """Generiert eine Antwort aus Query + Retrieval-Chunks via LLM.
 
@@ -47,7 +48,7 @@ def generate_answer(
     if not chunks:
         return None
 
-    api_key = os.environ.get("NVIDIA_API_KEY")
+    api_key = api_key or os.environ.get("NVIDIA_API_KEY")
     if not api_key:
         return None
 
