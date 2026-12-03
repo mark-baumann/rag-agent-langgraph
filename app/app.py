@@ -6,6 +6,7 @@ Retrieval visualisieren. Gespeicherte Dokumente überleben App-Neustarts und
 Redeploys (Vector-DB liegt auf einem persistenten Volume).
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -39,6 +40,15 @@ st.set_page_config(
 
 st.title("🔍 RAG Agent — LangGraph")
 st.markdown("PDF hochladen · Embedding · dauerhafte Speicherung · Fragen stellen · Retrieval visualisieren")
+
+# NVIDIA Build-Modellauswahl. Die Modell-IDs entsprechen dem NVIDIA API Catalog.
+NVIDIA_MODELS = {
+    "DeepSeek V4 Flash (schnell, Allround)": "deepseek-ai/deepseek-v4-flash",
+    "NVIDIA Nemotron 3 Nano 30B (effizient)": "nvidia/nemotron-3-nano-30b-a3b",
+    "Qwen3 Next 80B A3B (starkes Reasoning)": "qwen/qwen3-next-80b-a3b-instruct",
+    "Llama 3.3 Nemotron Super 49B": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+    "GPT-OSS 120B": "openai/gpt-oss-120b",
+}
 
 
 @st.cache_resource
@@ -116,6 +126,14 @@ with col1:
 
 with col2:
     st.subheader("❓ Frage stellen")
+    selected_model_label = st.selectbox(
+        "🧠 LLM (NVIDIA Build)",
+        options=list(NVIDIA_MODELS),
+        index=0,
+        help="Wählt das Modell für die Antwortgenerierung. Das Retrieval bleibt davon unabhängig.",
+    )
+    selected_model = NVIDIA_MODELS[selected_model_label]
+    st.caption(f"Modell-ID: `{selected_model}`")
     st.caption("Durchsucht alle jemals hochgeladenen PDFs — auch nach einem Neustart der App.")
 
     if store.count() > 0:
@@ -133,7 +151,17 @@ with col2:
             # ── Generierte Antwort ────────────────────────────
             st.subheader("🧠 Antwort")
             with st.spinner("🧠 Formuliere Antwort..."):
-                answer = generate_answer(query, [r[0] for r in results])
+                nvidia_api_key = os.environ.get("NVIDIA_API_KEY")
+                try:
+                    nvidia_api_key = nvidia_api_key or st.secrets.get("NVIDIA_API_KEY")
+                except (FileNotFoundError, KeyError):
+                    pass
+                answer = generate_answer(
+                    query,
+                    [r[0] for r in results],
+                    model=selected_model,
+                    api_key=nvidia_api_key,
+                )
 
             if answer:
                 st.markdown(answer)
@@ -142,8 +170,8 @@ with col2:
                     "⚠️ Es konnte keine Antwort generiert werden — es wurden "
                     "nur die ähnlichsten Text-Ausschnitte gefunden (unten), "
                     "aber kein Sprachmodell hat sie zu einer Antwort "
-                    "zusammengefasst. Setze `OPENAI_API_KEY` als Umgebungs-"
-                    "variable im Deployment, damit die App eine echte "
+                    "zusammengefasst. Setze `NVIDIA_API_KEY` als Umgebungs-"
+                    "variable oder Streamlit-Secret im Deployment, damit die App eine echte "
                     "Antwort formulieren kann, statt nur Rohdaten anzuzeigen."
                 )
 
