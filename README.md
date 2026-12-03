@@ -44,6 +44,22 @@ pip install -r requirements.txt
 pip install langgraph
 ```
 
+## 🔑 NVIDIA Build konfigurieren
+
+Die Streamlit-App verwendet NVIDIA Build für die LLM-Antwortgenerierung. Erstelle einen API-Key im [NVIDIA API Catalog](https://build.nvidia.com/settings) und hinterlege ihn als Umgebungsvariable:
+
+```bash
+NVIDIA_API_KEY=nvapi-...
+```
+
+Bei Streamlit Cloud kann der Key alternativ unter **App settings → Secrets** hinterlegt werden:
+
+```toml
+NVIDIA_API_KEY = "nvapi-..."
+```
+
+In der App kannst du das Generierungsmodell im Bereich **LLM (NVIDIA Build)** auswählen. Das Modell beeinflusst die Antwortgenerierung, nicht das Embedding oder die Suche im Vector Store. Die verfügbaren Modell-IDs sind in `app/app.py` zentral definiert.
+
 ## 🎮 Nutzung
 
 ### Streamlit-App
