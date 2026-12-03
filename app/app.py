@@ -43,6 +43,7 @@ st.markdown("PDF hochladen · Embedding · dauerhafte Speicherung · Fragen stel
 
 # NVIDIA Build-Modellauswahl. Die Modell-IDs entsprechen dem NVIDIA API Catalog.
 NVIDIA_MODELS = {
+    "Nemotron 3.5 Super VL 120B A12B (Reasoning & Vision)": "nvidia/nemotron-3.5-super-vl-120b-a12b",
     "DeepSeek V4 Flash (schnell, Allround)": "deepseek-ai/deepseek-v4-flash",
     "NVIDIA Nemotron 3 Nano 30B (effizient)": "nvidia/nemotron-3-nano-30b-a3b",
     "Qwen3 Next 80B A3B (starkes Reasoning)": "qwen/qwen3-next-80b-a3b-instruct",
