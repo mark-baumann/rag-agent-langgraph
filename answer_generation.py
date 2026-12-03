@@ -5,7 +5,7 @@ Scores zurück — für eine tatsächliche Antwort auf die Nutzerfrage braucht e
 zusätzlich einen Generation-Schritt (das "G" in RAG), der die Chunks einem
 LLM als Kontext gibt und daraus eine Antwort formuliert.
 
-Ohne konfigurierten API-Key (OPENAI_API_KEY) wird kein Fake-Text erzeugt,
+Ohne konfigurierten NVIDIA_API_KEY wird kein Fake-Text erzeugt,
 sondern klar `None` zurückgegeben — der Aufrufer entscheidet, wie er das
 anzeigt.
 """
@@ -36,7 +36,7 @@ def build_prompt(query: str, chunks: list[str]) -> str:
 def generate_answer(
     query: str,
     chunks: list[str],
-    model: str = "gpt-4o-mini",
+    model: str = "deepseek-ai/deepseek-v4-flash",
 ) -> str | None:
     """Generiert eine Antwort aus Query + Retrieval-Chunks via LLM.
 
@@ -47,13 +47,16 @@ def generate_answer(
     if not chunks:
         return None
 
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get("NVIDIA_API_KEY")
     if not api_key:
         return None
 
     from openai import OpenAI
 
-    client = OpenAI(api_key=api_key)
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://integrate.api.nvidia.com/v1",
+    )
     response = client.chat.completions.create(
         model=model,
         messages=[
